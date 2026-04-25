@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\User;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -18,23 +19,25 @@ class ProductController extends Controller
         return view('product.index', compact('products'));
     }
 
+
+    // Update method store() untuk validasi dan menyimpan category_id
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',  // Wajib dan harus ada di tabel categories
             'quantity' => 'required|integer',
             'price' => 'required|numeric',
         ], [
             'name.required' => 'Nama produk wajib diisi.',
             'name.max' => 'Nama produk tidak boleh lebih dari 255 karakter.',
-
+            'category_id.required' => 'Kategori wajib dipilih.',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
             'quantity.required' => 'Jumlah (kuantitas) produk wajib diisi.',
-            'quantity.integer' => 'Jumlah produk harus berupa angka bulat (tidak boleh desimal).',
-
+            'quantity.integer' => 'Jumlah produk harus berupa angka bulat.',
             'price.required' => 'Harga produk wajib diisi.',
             'price.numeric' => 'Harga produk harus berupa angka yang valid.',
         ]);
-
         $validated['user_id'] = Auth::id();
 
         try {
@@ -66,9 +69,14 @@ class ProductController extends Controller
         }
     }
 
+    // Update method create() untuk mengirim categories ke view
     public function create()
     {
-        return view('product.create');
+        // Ambil semua category untuk dropdown
+        $categories = Category::all();
+        
+        // Kirim data categories ke view
+        return view('product.create', compact('categories'));
     }
 
     public function show($id)
