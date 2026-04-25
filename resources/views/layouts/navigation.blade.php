@@ -23,7 +23,13 @@
                             {{ __('Product') }}
                         </x-responsive-nav-link>
                     @endcan
-                </div>
+                    {{-- Category --}}
+                    @can('manage-category')
+                        <x-responsive-nav-link :href="route('category.index')" :active="request()->routeIs('category.*')">
+                            {{ __('Category') }}
+                        </x-responsive-nav-link>
+                    @endcan
+                                    </div>
             </div>
 
             <!-- Settings Dropdown -->

@@ -3,18 +3,35 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
-    protected $fillable = ['user_id', 'name', 'quantity', 'price'];
+    // Kolom yang boleh diisi secara mass assignment
+    // Tambahkan 'category_id' ke array ini
+    protected $fillable = ['user_id', 'category_id', 'name', 'quantity', 'price'];
 
-    public function user()
+    /**
+     * Relasi: Product dimiliki oleh satu User
+     * Tipe relasi: Many-to-One (belongsTo)
+     * 
+     * @return BelongsTo
+     */
+    public function user(): BelongsTo
     {
+        // Setiap product milik satu user (berdasarkan user_id)
         return $this->belongsTo(User::class);
     }
 
-    public function categories()
+    /**
+     * Relasi: Product dimiliki oleh satu Category
+     * Tipe relasi: Many-to-One (belongsTo)
+     * 
+     * @return BelongsTo
+     */
+    public function category(): BelongsTo
     {
-        return $this->hasMany(Category::class);
+        // Setiap product milik satu category (berdasarkan category_id)
+        return $this->belongsTo(Category::class);
     }
 }
